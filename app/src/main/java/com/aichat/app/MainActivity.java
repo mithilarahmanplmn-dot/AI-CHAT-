@@ -6,16 +6,20 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
-import android.widget.*;
 import android.view.View;
+import android.widget.*;
 
 public class MainActivity extends Activity {
 
-    private final int BG = Color.rgb(2, 5, 22);
-    private final int PANEL = Color.rgb(9, 19, 45);
-    private final int BLUE = Color.rgb(0, 110, 255);
-    private final int CYAN = Color.rgb(0, 225, 255);
+    private final int BG = Color.rgb(9, 7, 18);
+    private final int CARD = Color.rgb(25, 17, 39);
+    private final int PURPLE = Color.rgb(145, 75, 255);
+    private final int VIOLET = Color.rgb(190, 105, 255);
+    private final int WHITE = Color.WHITE;
+    private final int GRAY = Color.rgb(165, 155, 180);
+
     private LinearLayout root;
+    private EditText prompt;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -27,202 +31,381 @@ public class MainActivity extends Activity {
         createHome();
     }
 
-    private GradientDrawable shape(int color, int radius) {
+    private int dp(float value) {
+        return (int) (value * getResources()
+                .getDisplayMetrics().density + 0.5f);
+    }
+
+    private GradientDrawable background(
+            int color, int radius) {
+
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(color);
-        bg.setCornerRadius(radius);
+        bg.setCornerRadius(dp(radius));
         return bg;
     }
 
-    private TextView text(String value, int size, int color) {
+    private GradientDrawable gradient() {
+        GradientDrawable bg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{
+                        Color.rgb(91, 39, 170),
+                        Color.rgb(48, 23, 91),
+                        Color.rgb(29, 17, 48)
+                }
+        );
+        bg.setCornerRadius(dp(24));
+        return bg;
+    }
+
+    private TextView label(
+            String value, int size, int color) {
+
         TextView t = new TextView(this);
         t.setText(value);
         t.setTextSize(size);
         t.setTextColor(color);
+        t.setGravity(Gravity.CENTER_VERTICAL);
         return t;
+    }
+
+    private void space(int height) {
+        View v = new View(this);
+        root.addView(v, new LinearLayout.LayoutParams(
+                1, dp(height)));
+    }
+
+    private LinearLayout horizontal() {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        return row;
     }
 
     private void createHome() {
 
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
+        scroll.setBackgroundColor(BG);
 
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(20, 20, 20, 20);
+        root.setPadding(dp(18), dp(15), dp(18), dp(20));
         root.setBackgroundColor(BG);
 
         scroll.addView(root);
         setContentView(scroll);
 
         // HEADER
-        LinearLayout header = new LinearLayout(this);
-        header.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout header = horizontal();
 
-        TextView logo = text("✦ AI Chat", 25, CYAN);
+        TextView logo = label("✦ AI Chat", 25, VIOLET);
         logo.setTypeface(null, Typeface.BOLD);
 
         header.addView(logo, new LinearLayout.LayoutParams(
-                0, -2, 1
-        ));
+                0, dp(52), 1));
 
-        TextView menu = text("⋮", 30, Color.WHITE);
-        header.addView(menu);
+        TextView profile = label("◉", 25, WHITE);
+        profile.setGravity(Gravity.CENTER);
+        profile.setBackground(background(CARD, 30));
+
+        header.addView(profile,
+                new LinearLayout.LayoutParams(dp(45), dp(45)));
 
         root.addView(header);
 
-        addSpace(35);
+        space(30);
 
         // GREETING
-        TextView welcome = text(
-                "Hello! I'm AI Chat",
-                29,
-                Color.WHITE
-        );
-        welcome.setTypeface(null, Typeface.BOLD);
-        root.addView(welcome);
+        TextView greeting = label(
+                "Hello, Welcome Back!", 15, GRAY);
+        root.addView(greeting);
 
-        addSpace(8);
+        space(5);
 
-        TextView subtitle = text(
-                "Your Smart AI Assistant",
-                16,
-                CYAN
-        );
-        root.addView(subtitle);
-
-        addSpace(25);
-
-        // WELCOME PANEL
-        LinearLayout panel = new LinearLayout(this);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(20, 22, 20, 22);
-        panel.setBackground(shape(PANEL, 24));
-
-        TextView icon = text("🤖", 42, Color.WHITE);
-        panel.addView(icon);
-
-        TextView title = text(
-                "What can I help you with?",
-                21,
-                Color.WHITE
-        );
+        TextView title = label(
+                "What can I help you",
+                29, WHITE);
         title.setTypeface(null, Typeface.BOLD);
-        panel.addView(title);
+        root.addView(title);
 
-        addPanelSpace(panel, 10);
+        TextView title2 = label(
+                "with today? ✨",
+                29, VIOLET);
+        title2.setTypeface(null, Typeface.BOLD);
+        root.addView(title2);
 
-        TextView desc = text(
-                "Ask anything. Learn something new, " +
-                "create ideas and explore the power of AI.",
-                14,
-                Color.LTGRAY
-        );
-        panel.addView(desc);
+        space(23);
 
-        root.addView(panel);
+        // PREMIUM WELCOME CARD
+        LinearLayout hero = new LinearLayout(this);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        hero.setPadding(dp(20), dp(20), dp(20), dp(20));
+        hero.setBackground(gradient());
 
-        addSpace(25);
+        TextView badge = label(
+                "✦  YOUR AI ASSISTANT",
+                11, Color.WHITE);
+        badge.setTypeface(null, Typeface.BOLD);
+        hero.addView(badge);
 
-        // QUICK ACTIONS
-        TextView quick = text(
-                "Explore AI",
-                20,
-                Color.WHITE
-        );
-        quick.setTypeface(null, Typeface.BOLD);
-        root.addView(quick);
+        spaceIn(hero, 15);
 
-        addSpace(15);
+        TextView heroTitle = label(
+                "Imagine. Create.\nExplore More.",
+                26, WHITE);
+        heroTitle.setTypeface(null, Typeface.BOLD);
+        hero.addView(heroTitle);
 
-        addAction("✍  Write Something", "Create stories and content");
-        addAction("💻  Coding Assistant", "Get help with programming");
-        addAction("🌐  Translation", "Translate different languages");
-        addAction("📚  Learn Anything", "Explore new knowledge");
-        addAction("🖼  Image Analysis", "Understand uploaded pictures");
+        spaceIn(hero, 10);
 
-        addSpace(25);
+        TextView heroDesc = label(
+                "Your intelligent assistant is ready\n" +
+                "to help you with anything.",
+                14, Color.rgb(225, 210, 255));
+        hero.addView(heroDesc);
 
-        // CHAT INPUT
-        LinearLayout inputBox = new LinearLayout(this);
-        inputBox.setGravity(Gravity.CENTER_VERTICAL);
-        inputBox.setPadding(14, 8, 8, 8);
-        inputBox.setBackground(shape(PANEL, 30));
+        spaceIn(hero, 18);
 
-        EditText input = new EditText(this);
-        input.setHint("Ask AI anything...");
-        input.setHintTextColor(Color.GRAY);
-        input.setTextColor(Color.WHITE);
-        input.setTextSize(15);
-        input.setSingleLine(true);
-        input.setBackgroundColor(Color.TRANSPARENT);
+        TextView newChat = label(
+                "＋   Start New Chat",
+                15, WHITE);
+        newChat.setGravity(Gravity.CENTER);
+        newChat.setTypeface(null, Typeface.BOLD);
+        newChat.setPadding(dp(15), dp(13), dp(15), dp(13));
+        newChat.setBackground(background(
+                Color.rgb(125, 68, 225), 15));
 
-        inputBox.addView(input, new LinearLayout.LayoutParams(
-                0, 52, 1
-        ));
+        newChat.setOnClickListener(v ->
+                showMessage("New Chat"));
 
-        TextView send = text("➤", 24, Color.WHITE);
+        hero.addView(newChat);
+        root.addView(hero);
+
+        space(27);
+
+        // QUICK TOOLS
+        LinearLayout section = horizontal();
+
+        TextView toolsTitle = label(
+                "Explore AI Tools", 20, WHITE);
+        toolsTitle.setTypeface(null, Typeface.BOLD);
+
+        section.addView(toolsTitle,
+                new LinearLayout.LayoutParams(0, -2, 1));
+
+        section.addView(label("View All  ›", 13, VIOLET));
+
+        root.addView(section);
+        space(14);
+
+        addToolRow(
+                "✍", "Writing",
+                "Create amazing content",
+                "💻", "Coding",
+                "Programming assistant");
+
+        addToolRow(
+                "🌐", "Translate",
+                "Translate languages",
+                "📚", "Learning",
+                "Learn something new");
+
+        addToolRow(
+                "🖼", "Image AI",
+                "Understand pictures",
+                "📄", "Documents",
+                "Analyze your files");
+
+        space(25);
+
+        // RECENT CHATS
+        TextView recent = label(
+                "Recent Conversations", 19, WHITE);
+        recent.setTypeface(null, Typeface.BOLD);
+        root.addView(recent);
+
+        space(13);
+
+        addRecent("✦", "Welcome to AI Chat",
+                "Start your first conversation");
+
+        addRecent("✦", "Your AI Assistant",
+                "Ask me anything you want");
+
+        space(25);
+
+        // PROMPT BOX
+        LinearLayout promptBox = new LinearLayout(this);
+        promptBox.setOrientation(LinearLayout.VERTICAL);
+        promptBox.setPadding(dp(14), dp(10),
+                dp(14), dp(10));
+        promptBox.setBackground(background(CARD, 20));
+
+        prompt = new EditText(this);
+        prompt.setTextColor(WHITE);
+        prompt.setHintTextColor(GRAY);
+        prompt.setHint("Ask AI anything...");
+        prompt.setTextSize(15);
+        prompt.setSingleLine(false);
+        prompt.setMinLines(1);
+        prompt.setMaxLines(3);
+        prompt.setBackgroundColor(Color.TRANSPARENT);
+
+        promptBox.addView(prompt,
+                new LinearLayout.LayoutParams(-1, dp(48)));
+
+        LinearLayout actions = horizontal();
+
+        TextView attach = label("＋", 25, VIOLET);
+        actions.addView(attach,
+                new LinearLayout.LayoutParams(dp(42), dp(42)));
+
+        TextView voice = label("🎙", 20, VIOLET);
+        actions.addView(voice,
+                new LinearLayout.LayoutParams(0, dp(42), 1));
+
+        TextView send = label("➤", 22, WHITE);
         send.setGravity(Gravity.CENTER);
-        send.setBackground(shape(BLUE, 50));
+        send.setBackground(background(PURPLE, 30));
 
-        LinearLayout.LayoutParams sendParams =
-                new LinearLayout.LayoutParams(48, 48);
-        inputBox.addView(send, sendParams);
+        actions.addView(send,
+                new LinearLayout.LayoutParams(dp(43), dp(43)));
+
+        promptBox.addView(actions);
+        root.addView(promptBox);
 
         send.setOnClickListener(v -> {
-            String message = input.getText().toString().trim();
+            String message = prompt.getText().toString().trim();
 
             if (!message.isEmpty()) {
-                Toast.makeText(
-                        this,
-                        "AI Backend will be connected in next step.",
-                        Toast.LENGTH_SHORT
-                ).show();
+                showMessage(
+                        "AI Backend will be connected next.");
             }
         });
 
-        root.addView(inputBox);
+        space(15);
 
-        addSpace(25);
+        // BOTTOM NAVIGATION
+        LinearLayout nav = horizontal();
+        nav.setGravity(Gravity.CENTER);
+        nav.setPadding(dp(5), dp(12), dp(5), dp(12));
+        nav.setBackground(background(CARD, 18));
 
-        TextView footer = text(
-                "AI Chat  •  Your Smart AI Assistant",
-                12,
-                Color.GRAY
-        );
-        footer.setGravity(Gravity.CENTER);
-        root.addView(footer);
+        String[] items = {
+                "⌂\nHome",
+                "✦\nExplore",
+                "◷\nHistory",
+                "⚙\nSettings"
+        };
+
+        for (int i = 0; i < items.length; i++) {
+            final int index = i;
+
+            TextView item = label(
+                    items[i], 13,
+                    i == 0 ? VIOLET : GRAY);
+            item.setGravity(Gravity.CENTER);
+            nav.addView(item,
+                    new LinearLayout.LayoutParams(0, dp(48), 1));
+
+            item.setOnClickListener(v -> {
+                if (index != 0) {
+                    showMessage(items[index].replace("\n", " "));
+                }
+            });
+        }
+
+        root.addView(nav);
     }
 
-    private void addAction(String title, String subtitle) {
+    private void spaceIn(LinearLayout parent, int height) {
+        View v = new View(this);
+        parent.addView(v,
+                new LinearLayout.LayoutParams(1, dp(height)));
+    }
 
-        LinearLayout item = new LinearLayout(this);
-        item.setOrientation(LinearLayout.VERTICAL);
-        item.setPadding(16, 15, 16, 15);
-        item.setBackground(shape(PANEL, 18));
+    private void addToolRow(
+            String icon1, String name1, String desc1,
+            String icon2, String name2, String desc2) {
 
-        TextView name = text(title, 16, CYAN);
-        name.setTypeface(null, Typeface.BOLD);
-        item.addView(name);
+        LinearLayout row = horizontal();
 
-        TextView description = text(subtitle, 13, Color.LTGRAY);
-        item.addView(description);
+        addTool(row, icon1, name1, desc1);
+        View gap = new View(this);
+        row.addView(gap,
+                new LinearLayout.LayoutParams(dp(10), 1));
+        addTool(row, icon2, name2, desc2);
 
         LinearLayout.LayoutParams params =
                 new LinearLayout.LayoutParams(-1, -2);
-        params.bottomMargin = 10;
+        params.bottomMargin = dp(10);
 
-        root.addView(item, params);
+        root.addView(row, params);
     }
 
-    private void addSpace(int height) {
-        View space = new View(this);
-        root.addView(space, new LinearLayout.LayoutParams(1, height));
+    private void addTool(
+            LinearLayout row,
+            String icon, String name, String desc) {
+
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(13), dp(14), dp(8), dp(14));
+        card.setBackground(background(CARD, 18));
+
+        TextView symbol = label(icon, 24, VIOLET);
+        card.addView(symbol);
+
+        spaceIn(card, 8);
+
+        TextView title = label(name, 16, WHITE);
+        title.setTypeface(null, Typeface.BOLD);
+        card.addView(title);
+
+        spaceIn(card, 5);
+
+        TextView description = label(desc, 11, GRAY);
+        card.addView(description);
+
+        row.addView(card,
+                new LinearLayout.LayoutParams(0, dp(116), 1));
+
+        card.setOnClickListener(v ->
+                showMessage(name + " will be available soon."));
     }
 
-    private void addPanelSpace(LinearLayout panel, int height) {
-        View space = new View(this);
-        panel.addView(space,
-                new LinearLayout.LayoutParams(1, height));
+    private void addRecent(
+            String icon, String title, String subtitle) {
+
+        LinearLayout card = horizontal();
+        card.setPadding(dp(13), dp(13), dp(13), dp(13));
+        card.setBackground(background(CARD, 16));
+
+        TextView symbol = label(icon, 22, VIOLET);
+        card.addView(symbol,
+                new LinearLayout.LayoutParams(dp(38), dp(38)));
+
+        LinearLayout details = new LinearLayout(this);
+        details.setOrientation(LinearLayout.VERTICAL);
+
+        TextView name = label(title, 14, WHITE);
+        name.setTypeface(null, Typeface.BOLD);
+        details.addView(name);
+
+        TextView desc = label(subtitle, 12, GRAY);
+        details.addView(desc);
+
+        card.addView(details);
+
+        LinearLayout.LayoutParams params =
+                new LinearLayout.LayoutParams(-1, -2);
+        params.bottomMargin = dp(9);
+
+        root.addView(card, params);
+    }
+
+    private void showMessage(String message) {
+        Toast.makeText(this, message,
+                Toast.LENGTH_SHORT).show();
     }
 }
